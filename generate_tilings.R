@@ -1,32 +1,39 @@
 
 library(ggplot2)
+library(penrosetiling)
 
 phi <- (1 + sqrt(5)) / 2
 
-n <- 9
-angles <- seq(0, 2 * pi, length.out = 10)[-10]
+tiling <- return_starting_circle(
+  point_x = 0,
+  point_y = 0,
+  rotation = 0,
+  side_length = 10,
+  shape = "T"
+)
 
-triangles <- data.frame()
-
-for (i in seq_len(n)) {
-
-  radius <- i / n
-
-  for (j in seq_along(angles)) {
-
-    a1 <- angles[j]
-    a2 <- angles[j] + 2 * pi / 5
-
-    triangles <- rbind(
-      triangles,
-      data.frame(
-        x = c(0, radius * cos(a1), radius * cos(a2)),
-        y = c(0, radius * sin(a1), radius * sin(a2)),
-        group = paste(i, j, sep = "_")
-      )
-    )
-  }
+for (i in 1:5) {
+  tiling <- substitution(tiling)
 }
+
+triangles <- do.call(
+  rbind,
+  lapply(seq_len(nrow(tiling)), function(i) {
+    data.frame(
+      x = c(
+        tiling$point1_x[i],
+        tiling$point2_x[i],
+        tiling$point3_x[i]
+      ),
+      y = c(
+        tiling$point1_y[i],
+        tiling$point2_y[i],
+        tiling$point3_y[i]
+      ),
+      group = i
+    )
+  })
+)
 
 p <- ggplot(
   triangles,
@@ -35,7 +42,7 @@ p <- ggplot(
   geom_polygon(
     fill = "white",
     color = "black",
-    linewidth = 0.35
+    linewidth = 0.25
   ) +
   coord_equal() +
   theme_void() +
@@ -50,15 +57,15 @@ p <- ggplot(
     )
   )
 
-print(p)
-
 dir.create("output", showWarnings = FALSE)
 
 ggsave(
   "output/penrose_study_01.png",
   plot = p,
-  width = 8,
-  height = 8,
+  width = 10,
+  height = 10,
   dpi = 300,
   bg = "white"
 )
+
+print(p)
