@@ -25,7 +25,7 @@ jobs:
       - name: Install packages
         run: |
           Rscript -e 'install.packages(c("ggplot2", "remotes"), repos="https://cloud.r-project.org")'
-          Rscript -e 'remotes::install_github("WilliamTylerBradley/penrosetiling")'
+          Rscript -e 'install.packages("https://github.com/WilliamTylerBradley/penrosetiling/archive/refs/heads/main.tar.gz", repos=NULL, type="source")'
 
       - name: Generate Penrose image
         run: Rscript generate_tilings.R
